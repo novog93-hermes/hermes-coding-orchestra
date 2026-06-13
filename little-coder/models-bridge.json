@@ -1,0 +1,26 @@
+{
+  "_comment": "Maps orchestra roles to little-coder --model <provider>/<id> invocations. Edit this to match your models.json.",
+  "role_to_model": {
+    "planner": "deepseek/deepseek-v4-pro",
+    "torvalds": "deepseek/deepseek-v4-pro",
+    "orchestrator": "deepseek/deepseek-v4-flash",
+    "implementer-hard": "deepseek/deepseek-v4-pro",
+    "implementer-medium": "llamacpp/qwen-coding",
+    "implementer-easy": "llamacpp/qwen-coding",
+    "reviewer": "deepseek/deepseek-v4-pro"
+  },
+  "model_notes": {
+    "deepseek/deepseek-v4-pro": "Deep reasoning, big context. ~$1.74/$3.48 per 1M tokens.",
+    "deepseek/deepseek-v4-flash": "Cheap classification. ~$0.14/$0.28 per 1M tokens.",
+    "llamacpp/qwen-coding": "Qwen3.6-27B-GGUF:Q4_K_M. Local, free. Good for standard implementation.",
+    "llamacpp/qwen-coding-mtp": "Qwen3.6-27B-GGUF-MTP:Q4_K_M. Local, free. Multi-token prediction variant.",
+    "llamacpp/qwen-instruct": "Qwen3.6-27B-GGUF:Q4_K_M instruct mode. Local, free. No reasoning overhead.",
+    "llamacpp/gemma4-26b": "gemma-4-26B-A4B-it-GGUF:UD-Q4_K_XL. Local, free. Alternative.",
+    "llamacpp/gemma4-12b": "gemma-4-12b-it-GGUF. Local, free. Lighter alternative."
+  },
+  "env_vars_needed": {
+    "deepseek": "DEEPSEEK_API_KEY",
+    "llamacpp": "LLAMACPP_API_KEY=noop (local server ignores, but pi requires a value)",
+    "llamacpp_base_url": "LLAMACPP_BASE_URL=http://host.docker.internal:8080/v1 (from your models.json)"
+  }
+}

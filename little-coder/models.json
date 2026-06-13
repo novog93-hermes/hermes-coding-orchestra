@@ -1,0 +1,93 @@
+{
+  "_comment": "Drop this at ~/.config/little-coder/models.json to register your orchestra models with little-coder.",
+  "_note": "This OVERRIDES the shipped models.json per-provider. Providers not listed here keep their defaults.",
+  "providers": {
+    "deepseek": {
+      "baseUrl": "https://api.deepseek.com",
+      "api": "openai-completions",
+      "apiKey": "$DEEPSEEK_API_KEY",
+      "models": [
+        {
+          "id": "deepseek-v4-pro",
+          "name": "DeepSeek V4 Pro (1M context, 384K max tokens)",
+          "contextWindow": 1000000,
+          "maxTokens": 384000,
+          "input": ["text"],
+          "reasoning": true,
+          "cost": {
+            "input": 1.74,
+            "output": 3.48,
+            "cacheRead": 0.145,
+            "cacheWrite": 0
+          }
+        },
+        {
+          "id": "deepseek-v4-flash",
+          "name": "DeepSeek V4 Flash (1M context, 384K max tokens)",
+          "contextWindow": 1000000,
+          "maxTokens": 384000,
+          "input": ["text"],
+          "reasoning": true,
+          "cost": {
+            "input": 0.14,
+            "output": 0.28,
+            "cacheRead": 0.028,
+            "cacheWrite": 0
+          }
+        }
+      ]
+    },
+    "llamacpp": {
+      "api": "openai-completions",
+      "baseUrl": "http://host.docker.internal:8080/v1",
+      "apiKey": "LLAMACPP_API_KEY",
+      "models": [
+        {
+          "id": "qwen-coding",
+          "name": "Qwen3.6-27B-GGUF:Q4_K_M (local llama.cpp, 13B context, 4K max tokens)",
+          "reasoning": true,
+          "input": ["text"],
+          "contextWindow": 131072,
+          "maxTokens": 4096,
+          "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 }
+        },
+        {
+          "id": "qwen-coding-mtp",
+          "name": "Qwen3.6-27B-GGUF-MTP:Q4_K_M (local llama.cpp, 65535 context, 1K max tokens)",
+          "reasoning": true,
+          "input": ["text"],
+          "contextWindow": 65535,
+          "maxTokens": 1024,
+          "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 }
+        },
+        {
+          "id": "qwen-instruct",
+          "name": "Qwen3.6-27B-GGUF:Q4_K_M (local llama.cpp, 13B context, 4K max tokens, instruct mode)",
+          "reasoning": false,
+          "input": ["text"],
+          "contextWindow": 131072,
+          "maxTokens": 4096,
+          "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 }
+        },
+        {
+          "id": "gemma4-26b",
+          "name": "gemma-4-26B-A4B-it-GGUF:UD-Q4_K_XL (local llama.cpp, 13B context, 4K max tokens)",
+          "reasoning": true,
+          "input": ["text"],
+          "contextWindow": 131072,
+          "maxTokens": 4096,
+          "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 }
+        },
+        {
+          "id": "gemma4-12b",
+          "name": "gemma-4-12b-it-GGUF (local llama.cpp, 8192 context, 4K max tokens)",
+          "reasoning": true,
+          "input": ["text"],
+          "contextWindow": 8192,
+          "maxTokens": 4096,
+          "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 }
+        }
+      ]
+    }
+  }
+}

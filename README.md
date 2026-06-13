@@ -1,11 +1,12 @@
 # Hermes Coding Orchestra
 
-> **Token-efficient multi-agent TDD workflow for the Hermes AI agent platform.**
+> **Token-efficient multi-agent TDD workflow for the Hermes AI agent platform and little-coder.**
 > Planning → Torvalds Challenge → Implementation → Review → Commit.
 
 Inspired by [copilot-orchestra](https://github.com/ShepAlderson/copilot-orchestra)
 and [linus-torvalds-skills](https://github.com/leopiney/linus-torvalds-skills),
-rebuilt for [Hermes Agent](https://hermes-agent.nousresearch.com) with
+rebuilt for [Hermes Agent](https://hermes-agent.nousresearch.com) and
+[little-coder](https://github.com/itayinbarr/little-coder) with
 per-role model routing for radical token efficiency.
 
 ## Why This Exists
@@ -26,7 +27,7 @@ User: "Add JWT auth to my Express API"
   │
   ▼
 ┌─────────────────────────────────────────────────────┐
-│ CONDUCTOR (Hermes skill: coding-orchestra)           │
+│ CONDUCTOR (skill: coding-orchestra)                  │
 │                                                      │
 │  1. Creates git branch                               │
 │  2. Delegates PLANNING → deepseek-v4-pro             │
@@ -52,41 +53,55 @@ User: "Add JWT auth to my Express API"
 | Reviewer | `deepseek-v4-pro` | $1.74/$3.48 | Regression protection |
 
 **Token impact**: With ~80% of phases graded MEDIUM/EASY, most implementation
-tokens go through the free local model. Only planning, hard tasks (~10%),
-and reviews (~10%) use the paid API.
+tokens go through the free local model.
 
-## Quick Start
+## Two Ways to Use It
 
-### 1. Install the Conductor skill
+### Option A: Hermes Native (this server)
+
+The `coding-orchestra` skill runs inside Hermes. The Conductor uses `delegate_task`
+to spawn subagents. Model selection depends on your Hermes session configuration.
 
 ```bash
-# Copy the skill into your Hermes skills directory
+# Install
 cp -r skills/coding-orchestra ~/.hermes/skills/
+
+# Use
+# "Load the coding-orchestra skill. Add rate limiting to ~/git/my-project."
 ```
 
-### 2. Configure your models
+### Option B: little-coder (your MacBook)
 
-Ensure your Hermes `config.yaml` has the model providers configured.
-The orchestra uses the model IDs from your provider configurations.
+The `coding-orchestra-littlecoder` skill spawns `little-coder` subprocesses with
+per-role `--model` selection. Each subagent gets the right model for the job.
 
-### 3. Use it
+```bash
+# 1. Install little-coder
+npm install -g little-coder
 
-In a Hermes session (any chat platform):
+# 2. Register your models
+cp little-coder/models.json ~/.config/little-coder/models.json
 
+# 3. Set env vars
+export DEEPSEEK_API_KEY=***
+export LLAMACPP_API_KEY=***
+export LLAMACPP_BASE_URL=http://host.docker.internal:8080/v1
+export LITTLE_CODER_PERMISSION_MODE=accept-all
+
+# 4. Verify
+little-coder --list-models
 ```
-Load the coding-orchestra skill.
 
-I need to add rate limiting to the API endpoints in ~/git/my-project.
+Then in Hermes (or manually from your terminal):
+
+```bash
+# Manual invocation
+./little-coder/wrapper.sh planner ~/git/my-project \
+  agents/planner.md "Research this codebase for JWT auth"
+
+# Or use the Conductor skill in Hermes
+# "Load the coding-orchestra-littlecoder skill. Add rate limiting to ~/git/my-project."
 ```
-
-The Conductor will:
-1. Create a git branch `feat/add-rate-limiting-20260613`
-2. Research your codebase
-3. Draft a multi-phase TDD plan
-4. Challenge it with Torvalds-doctrine
-5. Present the plan for your approval
-6. Execute each phase with the right model
-7. Pause after each phase for your commit
 
 ## Repository Structure
 
@@ -95,27 +110,40 @@ hermes-coding-orchestra/
 ├── README.md
 ├── LICENSE
 ├── .gitignore
-├── models-orchestra.json          # Model → role mapping
+├── models-orchestra.json              # Model → role mapping
 ├── skills/
-│   └── coding-orchestra/
-│       └── SKILL.md               # Main Conductor skill
-├── agents/                        # Agent prompts (use with agy/opencode)
+│   ├── coding-orchestra/
+│   │   └── SKILL.md                   # Conductor skill (Hermes native)
+│   └── coding-orchestra-littlecoder/
+│       └── SKILL.md                   # Conductor skill (little-coder edition)
+├── agents/                            # Agent prompts (use with any coding agent)
 │   ├── planner.md
 │   ├── torvalds-challenger.md
 │   ├── implementer.md
 │   └── reviewer.md
-├── prompts/                       # Output format templates
+├── little-coder/                      # little-coder integration
+│   ├── models.json                    # Drop into ~/.config/little-coder/
+│   ├── models-bridge.json             # Role → model ID mapping
+│   └── wrapper.sh                     # Model-specific little-coder launcher
+├── prompts/                           # Output format templates
 │   ├── plan-format.md
 │   ├── phase-complete-format.md
 │   └── plan-complete-format.md
 └── scripts/
-    ├── create-branch.sh           # Create git branch for a task
-    └── commit-phase.sh            # Commit a completed phase
+    ├── create-branch.sh               # Create git branch for a task
+    └── commit-phase.sh                # Commit a completed phase
 ```
 
-## Using with External Coding Agents
+## Using Agent Prompts Standalone
 
 The `agents/` directory contains standalone agent prompts that work with:
+
+### little-coder
+```bash
+little-coder --model deepseek/deepseek-v4-pro \
+  --agent-import-path agents/planner.md \
+  "Research this codebase for adding JWT authentication"
+```
 
 ### OpenCode
 ```bash
@@ -185,4 +213,5 @@ MIT — see [LICENSE](./LICENSE).
 
 - [copilot-orchestra](https://github.com/ShepAlderson/copilot-orchestra) by Shep Alderson — the original multi-agent TDD workflow
 - [linus-torvalds-skills](https://github.com/leopiney/linus-torvalds-skills) by leopiney — the Torvalds-doctrine skill
+- [little-coder](https://github.com/itayinbarr/little-coder) by Itay Inbar — the pi-based coding agent for local models
 - [Hermes Agent](https://hermes-agent.nousresearch.com) by Nous Research — the agent platform this is built for
