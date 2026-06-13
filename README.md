@@ -1,12 +1,11 @@
-# Hermes Coding Orchestra
+# Coding Orchestra
 
-> **Token-efficient multi-agent TDD workflow for the Hermes AI agent platform and little-coder.**
+> **Token-efficient multi-agent TDD workflow for AI coding agents.**
 > Planning → Torvalds Challenge → Implementation → Review → Commit.
 
 Inspired by [copilot-orchestra](https://github.com/ShepAlderson/copilot-orchestra)
 and [linus-torvalds-skills](https://github.com/leopiney/linus-torvalds-skills),
-rebuilt for [Hermes Agent](https://hermes-agent.nousresearch.com) and
-[little-coder](https://github.com/itayinbarr/little-coder) with
+built for [little-coder](https://github.com/itayinbarr/little-coder) with
 per-role model routing for radical token efficiency.
 
 ## Why This Exists
@@ -57,20 +56,7 @@ tokens go through the free local model.
 
 ## Two Ways to Use It
 
-### Option A: Hermes Native (this server)
-
-The `coding-orchestra` skill runs inside Hermes. The Conductor uses `delegate_task`
-to spawn subagents. Model selection depends on your Hermes session configuration.
-
-```bash
-# Install
-cp -r skills/coding-orchestra ~/.hermes/skills/
-
-# Use
-# "Load the coding-orchestra skill. Add rate limiting to ~/git/my-project."
-```
-
-### Option B: little-coder (your MacBook)
+### little-coder (your machine)
 
 The `coding-orchestra-littlecoder` skill spawns `little-coder` subprocesses with
 per-role `--model` selection. Each subagent gets the right model for the job.
@@ -92,28 +78,25 @@ export LITTLE_CODER_PERMISSION_MODE=accept-all
 little-coder --list-models
 ```
 
-Then in Hermes (or manually from your terminal):
+Then from your terminal:
 
 ```bash
 # Manual invocation
 ./little-coder/wrapper.sh planner ~/git/my-project \
   agents/planner.md "Research this codebase for JWT auth"
-
-# Or use the Conductor skill in Hermes
-# "Load the coding-orchestra-littlecoder skill. Add rate limiting to ~/git/my-project."
 ```
 
 ## Repository Structure
 
 ```
-hermes-coding-orchestra/
+coding-orchestra/
 ├── README.md
 ├── LICENSE
 ├── .gitignore
 ├── models-orchestra.json              # Model → role mapping
 ├── skills/
 │   ├── coding-orchestra/
-│   │   └── SKILL.md                   # Conductor skill (Hermes native)
+│   │   └── SKILL.md                   # Conductor skill (delegate_task mode)
 │   └── coding-orchestra-littlecoder/
 │       └── SKILL.md                   # Conductor skill (little-coder edition)
 ├── agents/                            # Agent prompts (use with any coding agent)
@@ -214,4 +197,3 @@ MIT — see [LICENSE](./LICENSE).
 - [copilot-orchestra](https://github.com/ShepAlderson/copilot-orchestra) by Shep Alderson — the original multi-agent TDD workflow
 - [linus-torvalds-skills](https://github.com/leopiney/linus-torvalds-skills) by leopiney — the Torvalds-doctrine skill
 - [little-coder](https://github.com/itayinbarr/little-coder) by Itay Inbar — the pi-based coding agent for local models
-- [Hermes Agent](https://hermes-agent.nousresearch.com) by Nous Research — the agent platform this is built for

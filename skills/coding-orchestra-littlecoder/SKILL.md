@@ -169,7 +169,7 @@ Write `plans/<task-slug>-complete.md` with full summary including model usage st
 
 ## Invocation Patterns
 
-### Direct little-coder (preferred for Hermes)
+### Direct little-coder
 ```bash
 cd <project-dir>
 LITTLE_CODER_PERMISSION_MODE=accept-all \
