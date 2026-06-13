@@ -1,0 +1,89 @@
+{
+  "orchestra": {
+    "roles": {
+      "planner": {
+        "model": "deepseek-v4-pro",
+        "provider": "deepseek",
+        "description": "Research codebase + draft multi-phase plan. Deep reasoning, big context.",
+        "cost_per_1m_input": 1.74,
+        "cost_per_1m_output": 3.48
+      },
+      "orchestrator": {
+        "model": "deepseek-v4-flash",
+        "provider": "deepseek",
+        "description": "Difficulty grading + task routing. Cheap, fast classification.",
+        "cost_per_1m_input": 0.14,
+        "cost_per_1m_output": 0.28
+      },
+      "torvalds_challenger": {
+        "model": "deepseek-v4-pro",
+        "provider": "deepseek",
+        "description": "Aggressive plan review against Torvalds-doctrine. Critical thinking.",
+        "cost_per_1m_input": 1.74,
+        "cost_per_1m_output": 3.48
+      },
+      "implementer_hard": {
+        "model": "deepseek-v4-pro",
+        "provider": "deepseek",
+        "description": "Complex multi-file implementation. Architecture, threading, refactoring.",
+        "cost_per_1m_input": 1.74,
+        "cost_per_1m_output": 3.48
+      },
+      "implementer_medium": {
+        "model": "qwen-coding",
+        "provider": "llamacpp",
+        "description": "Standard feature implementation. Local model, zero cost.",
+        "cost_per_1m_input": 0,
+        "cost_per_1m_output": 0
+      },
+      "implementer_easy": {
+        "model": "qwen-coding",
+        "provider": "llamacpp",
+        "description": "Boilerplate, formatting, single-function changes. Local model, zero cost.",
+        "cost_per_1m_input": 0,
+        "cost_per_1m_output": 0
+      },
+      "reviewer": {
+        "model": "deepseek-v4-pro",
+        "provider": "deepseek",
+        "description": "Code review quality gate. Regression protection. Always the best model.",
+        "cost_per_1m_input": 1.74,
+        "cost_per_1m_output": 3.48
+      }
+    },
+    "difficulty_grading": {
+      "hard_criteria": [
+        "Spans 4+ files that must change together",
+        "Involves architecture, threading, concurrency, or non-obvious invariants",
+        "Mentions: refactor, redesign, migration, race condition, memory leak",
+        "User explicitly marked as complex"
+      ],
+      "easy_criteria": [
+        "Single file, single function/class",
+        "No external dependencies or state changes",
+        "Boilerplate, formatting, docs, or mechanical changes"
+      ],
+      "default": "medium"
+    },
+    "workflow": {
+      "phases": [
+        "setup (branch creation)",
+        "planning (research + plan draft)",
+        "torvalds_challenge (plan critique)",
+        "implementation_cycle (per phase: grade → implement → review → commit)",
+        "completion (final report)"
+      ],
+      "pause_points": [
+        "After plan presentation (user approval)",
+        "After torvalds challenge (if issues found)",
+        "After each phase commit (user confirms next phase)"
+      ]
+    },
+    "git": {
+      "branch_prefix": "feat/",
+      "branch_format": "feat/<slug>-<YYYYMMDD>",
+      "commit_types": ["feat", "fix", "refactor", "test", "chore", "docs"],
+      "plans_dir": "plans/"
+    }
+  }
+}
